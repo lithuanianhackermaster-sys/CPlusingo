@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPlusingo</title>
+    <script src="tailwindcss.js"></script>
+    <script src="vue.global.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        window.onerror = function(msg, url, line, col, error) {
+            document.body.innerHTML = `
+                <div style="background: #1e293b; color: #ef4444; padding: 20px; font-family: monospace; height: 100vh; overflow: auto;">
+                    <h1 style="font-size: 24px; margin-bottom: 10px;">Application Error</h1>
+                    <p style="font-size: 16px; margin-bottom: 20px;">The application failed to load. Please show this to the developer.</p>
+                    <div style="background: #0f172a; padding: 15px; border-radius: 5px; border: 1px solid #334155;">
+                        <strong>Error:</strong> ${msg}<br>
+                        <strong>File:</strong> ${url}<br>
+                        <strong>Line:</strong> ${line}:${col}<br>
+                        <strong>Stack:</strong> <pre style="margin-top: 10px; white-space: pre-wrap;">${error ? error.stack : 'No stack trace'}</pre>
+                    </div>
+                    <button onclick="localStorage.clear(); location.reload()" style="margin-top: 20px; padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
+                        Reset App Data & Reload
+                    </button>
+                </div>
+            `;
+            return false;
+        };
+    </script>
+    <style>
+        /* High-Fidelity Realistic Village Styles */
+        .medieval-bg {
+            background-color: #65a30d; /* Richer grass green */
+            /* Realistic Grass & Sun Shine */
+            background-image: 
+                /* Sun Shine (Top Left) */
+                radial-gradient(circle at 0% 0%, rgba(253, 224, 71, 0.6) 0%, rgba(253, 224, 71, 0.1) 40%, transparent 70%),
+                /* Cloud Shadows */
+                radial-gradient(circle at 80% 20%, rgba(0,0,0,0.05) 0%, transparent 30%),
+                radial-gradient(circle at 20% 80%, rgba(0,0,0,0.05) 0%, transparent 30%),
+                /* Grass Texture (Subtle noise simulation) */
+                repeating-radial-gradient(circle at 50% 50%, #65a30d 0px, #4d7c0f 1px, transparent 1px, transparent 10px),
+                linear-gradient(to bottom, #84cc16, #4d7c0f);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 20px 20px, 100% 100%;
+            background-attachment: fixed;
+            background-blend-mode: screen, normal, normal, overlay, normal;
+        }
+
+        .medieval-card {
+            background-color: #65a30d;
+            background-image: 
+                repeating-radial-gradient(circle at 50% 50%, #65a30d 0px, #4d7c0f 1px, transparent 1px, transparent 10px),
+                linear-gradient(to bottom, #84cc16, #4d7c0f);
+            background-size: 20px 20px, 100% 100%;
+            background-blend-mode: overlay, normal;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+        }
+        
+        .village-path {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 120px;
+            /* Realistic Cobblestone Path */
+            background-color: #78716c;
+            background-image: 
+                radial-gradient(circle at 0% 0%, #57534e 20%, transparent 25%),
+                radial-gradient(circle at 50% 50%, #44403c 20%, transparent 25%),
+                radial-gradient(circle at 100% 100%, #57534e 20%, transparent 25%);
+            background-size: 40px 40px;
+            transform: translateX(-50%);
+            /* Irregular edges */
+            mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+            z-index: 0;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        /* 3D Realistic Stone Tower House */
+        .pixel-house {
+            width: 120px;
+            height: 160px;
+            position: relative;
+            filter: drop-shadow(-20px 20px 15px rgba(0,0,0,0.6));
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10;
+            transform-style: preserve-3d;
+            /* Perspective tilt for "3D from one side" */
+            transform: perspective(1000px) rotateX(10deg);
+        }
+        .pixel-house:hover {
+            transform: perspective(1000px) rotateX(10deg) scale(1.05) translateY(-10px);
+        }
+        
+        /* Round Stone Tower Body */
+        .house-body {
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            width: 100px;
+            height: 100px;
+            background: #a8a29e; /* Stone Gray */
+            /* Stone Brick Texture */
+            background-image: 
+                linear-gradient(335deg, rgba(0,0,0,0.3) 23px, transparent 23px),
+                linear-gradient(155deg, rgba(0,0,0,0.3) 23px, transparent 23px),
+                linear-gradient(335deg, rgba(0,0,0,0.3) 23px, transparent 23px),
+                linear-gradient(155deg, rgba(0,0,0,0.3) 23px, transparent 23px);
+            background-size: 58px 58px;
+            background-position: 0px 2px, 4px 35px, 29px 31px, 34px 6px;
+            border-radius: 10px 10px 40px 40px; /* Rounded bottom for cylinder effect */
+            box-shadow: 
+                inset -20px 0 40px rgba(0,0,0,0.5), /* 3D Shading */
+                inset 10px 0 10px rgba(255,255,255,0.2); /* Highlight */
+            border: 1px solid #57534e;
+        }
+        
+        /* Conical Roof */
+        .house-roof {
+            position: absolute;
+            top: -10px;
+            left: 0;
+            width: 120px;
+            height: 90px;
+            background: #7c2d12; /* Dark Wood/Clay */
+            /* Shingle Texture */
+            background-image: 
+                radial-gradient(circle at 50% 100%, rgba(0,0,0,0.3) 10%, transparent 10%),
+                linear-gradient(to bottom, transparent 90%, rgba(0,0,0,0.5) 100%);
+            background-size: 20px 20px;
+            clip-path: path("M 60 0 L 120 90 Q 60 110 0 90 Z"); /* Conical shape with curved bottom */
+            z-index: 20;
+            filter: drop-shadow(0 10px 5px rgba(0,0,0,0.5));
+            /* 3D Shading on Cone */
+            box-shadow: inset -30px 0 40px rgba(0,0,0,0.6);
+        }
+        /* Roof Highlight overlay */
+        .house-roof::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 30%, rgba(0,0,0,0.4) 100%);
+            clip-path: path("M 60 0 L 120 90 Q 60 110 0 90 Z");
+        }
+
+        /* Window */
+        .house-chimney {
+            /* Re-purposing chimney as a window for the tower look */
+            position: absolute;
+            top: 30px;
+            left: 35px;
+            width: 30px;
+            height: 40px;
+            background: #292524;
+            border: 4px solid #57534e;
+            border-radius: 15px 15px 0 0;
+            box-shadow: inset 0 0 10px black;
+        }
+
+        /* Door */
+        .house-door {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 36px;
+            height: 50px;
+            background: #451a03;
+            border-radius: 18px 18px 0 0;
+            border: 4px solid #78350f;
+            box-shadow: inset 5px 5px 10px rgba(0,0,0,0.8);
+        }
+
+        /* Realistic Castle Header */
+        .castle-header {
+            background-color: #44403c; /* Dark Stone */
+            /* Realistic Stone Texture */
+            background-image: url("data:image/svg+xml,%3Csvg width='42' height='44' viewBox='0 0 42 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='Page-1' fill='none' fill-rule='evenodd'%3E%3Cg id='brick-wall' fill='%23292524' fill-opacity='0.4'%3E%3Cpath d='M0 0h42v44H0V0zm1 1h40v20H1V1zM0 23h20v20H0V23zm22 0h20v20H22V23z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            border: 8px solid #292524;
+            border-radius: 10px;
+            position: relative;
+            padding: 30px;
+            color: #f5f5f4;
+            font-family: 'Cinzel', serif; /* More medieval font if available, fallback serif */
+            box-shadow: 
+                0 20px 50px rgba(0,0,0,0.8),
+                inset 0 0 50px rgba(0,0,0,0.8);
+            margin-top: 20px;
+            text-shadow: 2px 2px 4px #000;
+            /* Battlements (Crenellations) effect via gradient on border? Simplified for now */
+        }
+        /* Battlements Top */
+        .castle-header::before {
+            content: '';
+            position: absolute;
+            top: -15px; left: 10px; right: 10px; height: 15px;
+            background-image: linear-gradient(to right, #292524 50%, transparent 50%);
+            background-size: 40px 100%;
+        }
+        
+        /* Animations */
+        @keyframes slither {
+            0% { stroke-dashoffset: 300; }
+            50% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: -300; }
+        }
+        .animate-slither {
+            animation: slither 2s linear infinite;
+        }
+        @keyframes lookAround {
+            0%, 100% { transform: translate(-50%, 0) rotate(0deg); }
+            25% { transform: translate(-50%, 0) rotate(-5deg); }
+            75% { transform: translate(-50%, 0) rotate(5deg); }
+        }
+        /* Walking Animation (Bobbing) */
+        @keyframes walkBob {
+            0%, 100% { transform: translate(-50%, 0) scale(1); }
+            50% { transform: translate(-50%, -10px) scale(1.05); }
+        }
+        .animate-walk {
+            animation: walkBob 1s ease-in-out infinite;
+        }
+        .loading-line {
+            width: 0%;
+            animation: loadProgress 1.5s ease-out forwards;
+        }
+        @keyframes loadProgress {
+            to { width: 100%; }
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin 2s linear infinite;
+        }
+        
+        /* Typing Animation */
+        @keyframes typing {
+            0% { width: 0; opacity: 1; }
+            50% { width: 100px; opacity: 1; }
+            90% { width: 100px; opacity: 0; }
+            100% { width: 0; opacity: 0; }
+        }
+        .animate-typing {
+            animation: typing 3s steps(10) infinite;
+            border-right: 2px solid white;
+        }
+        
+        /* Retro Computer Styles */
+        .retro-computer {
+            width: 120px;
+            height: 100px;
+            background: #e5e7eb; /* Beige/Gray */
+            border: 4px solid #9ca3af;
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .retro-screen {
+            background: #111;
+            width: 90%;
+            height: 65%;
+            border: 4px solid #6b7280;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            padding: 4px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+        .retro-text {
+            font-family: 'Courier New', monospace;
+            color: #4ade80; /* Green terminal text */
+            font-size: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            border-right: 2px solid #4ade80; /* Cursor */
+            animation: retroTyping 3s steps(20) infinite;
+        }
+        .retro-base {
+            width: 140px;
+            height: 15px;
+            background: #d1d5db;
+            margin-top: -5px;
+            border-radius: 0 0 10px 10px;
+            border: 4px solid #9ca3af;
+            border-top: none;
+            position: relative;
+            z-index: -1;
+        }
+        @keyframes retroTyping {
+            0% { width: 0; }
+            50% { width: 100%; }
+            90% { width: 100%; }
+            100% { width: 0; }
+        }
+    </style>
+</head>
+<body class="font-nunito overflow-hidden">
+    <div id="app" class="h-screen flex flex-col theme-transition" :class="themes[currentTheme].class">
+        
+        <!-- Loading Screen -->
+        <div v-if="loading" class="fixed inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-gray-800 to-gray-900 z-50 flex flex-col items-center justify-center text-white transition-opacity duration-500" :class="{'opacity-0 pointer-events-none': !loading}">
+            <!-- Big App Logo -->
+            <div class="w-80 h-80 mb-12 animate-pulse relative">
+                <div class="absolute inset-0 bg-blue-500 blur-3xl opacity-20 rounded-full animate-pulse"></div>
+                <!-- C++ Character Logo -->
+                <img src="icon.png" class="w-full h-full object-contain drop-shadow-[0_0_30px_rgba(59,130,246,0.5)] relative z-10" alt="Logo">
+            </div>
+            
+            <h1 class="text-4xl font-bold mb-8 font-mono text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 tracking-widest animate-bounce">LOADING CPLUSINGO...</h1>
+            
+            <!-- Loading Line -->
+            <div class="w-96 h-6 bg-gray-800 rounded-full overflow-hidden border-4 border-gray-700 shadow-2xl relative">
+                <div class="absolute inset-0 bg-gray-800 z-0"></div>
+                <div class="loading-line h-full bg-gradient-to-r from-blue-400 via-purple-500 to-pink-600 rounded-full relative z-10 shadow-[0_0_20px_rgba(59,130,246,0.5)]"></div>
+            </div>
+        </div>
+
+        <!-- Main Layout -->
+        <div class="flex flex-1 overflow-hidden">
+            <!-- Sidebar -->
+            <aside class="w-64 border-r border-gray-200 hidden md:flex flex-col p-4 transition-colors duration-500" :class="currentTheme === 'dark' ? 'bg-gray-900 border-gray-700' : 'bg-white/80 backdrop-blur-sm'">
+                <div class="text-3xl font-extrabold text-blue-500 mb-4 flex items-center gap-2">
+                    <div class="w-16 h-16 relative">
+                         <!-- C++ Character Icon -->
+                         <img src="icon.png" class="w-full h-full object-contain drop-shadow-md hover:scale-110 transition-transform duration-300" alt="Logo">
+                    </div>
+                    <span class="animate-rainbow text-xl">CPlusingo</span>
+                </div>
+                
+                <!-- Theme Switcher -->
+                <div class="mb-6 px-2">
+                    <div class="grid grid-cols-4 gap-2">
+                        <button v-for="(theme, key) in themes" :key="key" 
+                            @click="setTheme(key)"
+                            class="w-8 h-8 rounded-full border-2 transition-transform hover:scale-110 shadow-sm flex items-center justify-center"
+                            :class="[theme.class, currentTheme === key ? 'border-blue-500 ring-2 ring-blue-300' : 'border-gray-300']"
+                            :title="theme.name"
+                        >
+                            <i class="fas fa-adjust text-xs opacity-50"></i>
+                        </button>
+                    </div>
+                </div>
+                <nav class="space-y-2">
+                    <button @click="view = 'home'" :class="{'bg-blue-100 text-blue-500 border-blue-200': view === 'home'}" class="w-full text-left px-4 py-3 rounded-xl font-bold text-gray-500 hover:bg-gray-100 transition-colors border-2 border-transparent uppercase tracking-wide flex items-center gap-4">
+                        <i class="fas fa-home text-xl"></i> Learn
+                    </button>
+                    <button @click="view = 'guidebook'" :class="{'bg-blue-100 text-blue-500 border-blue-200': view === 'guidebook'}" class="w-full text-left px-4 py-3 rounded-xl font-bold text-gray-500 hover:bg-gray-100 transition-colors border-2 border-transparent uppercase tracking-wide flex items-center gap-4">
+                        <i class="fas fa-book text-xl"></i> Guidebook
+                    </button>
+                    <button @click="view = 'quests'" :class="{'bg-blue-100 text-blue-500 border-blue-200': view === 'quests'}" class="w-full text-left px-4 py-3 rounded-xl font-bold text-gray-500 hover:bg-gray-100 transition-colors border-2 border-transparent uppercase tracking-wide flex items-center gap-4">
+                        <i class="fas fa-shield-alt text-xl"></i> Quests
+                    </button>
+                    <button @click="view = 'playground'" :class="{'bg-blue-100 text-blue-500 border-blue-200': view === 'playground'}" class="w-full text-left px-4 py-3 rounded-xl font-bold text-gray-500 hover:bg-gray-100 transition-colors border-2 border-transparent uppercase tracking-wide flex items-center gap-4">
+                        <i class="fas fa-code text-xl"></i> Playground
+                    </button>
+                    <button @click="view = 'gamemaker'" :class="{'bg-blue-100 text-blue-500 border-blue-200': view === 'gamemaker'}" class="w-full text-left px-4 py-3 rounded-xl font-bold text-gray-500 hover:bg-gray-100 transition-colors border-2 border-transparent uppercase tracking-wide flex items-center gap-4">
+                        <i class="fas fa-gamepad text-xl"></i> Make a Game
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="flex-1 overflow-y-auto relative">
+                
+                <!-- Home View (Level Map) -->
+                <div v-if="view === 'home'" class="h-full overflow-y-auto medieval-bg p-8">
+                    <div class="max-w-2xl mx-auto relative">
+                        
+                        <div v-for="level in curriculum.levels" :key="level.id" class="mb-12 relative z-10">
+                            <!-- Level Header (Castle style) -->
+                            <div 
+                                @click="toggleLevel(level.id)"
+                                class="castle-header flex items-center justify-between mb-12 cursor-pointer hover:bg-gray-700 transition-colors"
+                            >
+                                <div>
+                                    <h2 class="text-2xl font-bold text-white font-mono">{{ level.title }}</h2>
+                                    <span class="text-gray-300 font-bold">{{ level.description }}</span>
+                                </div>
+                                <div class="text-white">
+                                    <i class="fas" :class="isLevelExpanded(level.id) ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                                </div>
+                            </div>
+                            
+                            <!-- Lessons Container (Village) -->
+                            <div v-if="isLevelExpanded(level.id)" class="flex flex-col items-center space-y-24 relative animate-fade-in py-8 pb-24">
+                                <!-- The Path -->
+                                <div class="village-path"></div>
+
+                                <div v-for="(lesson, index) in level.lessons" :key="lesson.id" 
+                                    class="relative group transition-transform duration-300 z-10"
+                                    :style="{ marginLeft: Math.sin(index) * 60 + 'px' }"
+                                >
+                                    
+                                    <!-- C++ Character Avatar on Current Lesson -->
+                                    <div v-if="isCurrentLesson(level.id, lesson.id)" class="absolute -top-24 left-1/2 transform -translate-x-1/2 z-30 animate-walk w-24 h-24">
+                                         <img src="icon.png" class="w-full h-full object-cover rounded-full drop-shadow-2xl filter drop-shadow-lg border-4 border-white" alt="Character">
+                                        <div class="bg-white px-3 py-1 rounded-xl shadow-lg border-2 border-gray-100 text-sm font-bold text-blue-600 absolute -top-4 left-1/2 transform -translate-x-1/2 whitespace-nowrap">START</div>
+                                    </div>
+
+                                    <!-- Isometric House Button -->
+                                    <div class="pixel-house cursor-pointer" @click="startLesson(level.id, lesson.id)">
+                                        <div class="house-roof"></div>
+                                        <div class="house-body"></div>
+                                        <div class="house-chimney"></div>
+                                        <div class="house-door"></div>
+                                        
+                                        <!-- Status Icon (Floating above) -->
+                                        <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 text-white drop-shadow-md font-bold z-30 text-2xl">
+                                            <i class="fas" :class="getLessonIcon(level.id, lesson.id)"></i>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Tooltip -->
+                                    <div class="absolute top-full mt-4 left-1/2 transform -translate-x-1/2 bg-amber-100 border-2 border-amber-800 rounded-lg p-2 w-40 text-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-40 shadow-xl">
+                                        <h3 class="font-bold text-amber-900 text-sm">{{ lesson.title }}</h3>
+                                    </div>
+                                </div>
+                                
+                                <!-- Placeholder for empty levels -->
+                                <div v-if="level.lessons.length === 0" class="text-white font-bold italic bg-black/20 p-2 rounded">
+                                    Loading village...
+                                </div>
+                            </div>
+                            <div v-else class="text-center text-amber-900 font-bold italic py-4 bg-white/50 rounded-lg mt-2">
+                                Click signpost to enter village
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Playground View -->
+                <div v-if="view === 'playground'" class="h-full flex flex-col p-4">
+                    <h2 class="text-3xl font-bold text-gray-700 mb-4">C++ Playground</h2>
+                    <div class="flex-1 flex flex-col md:flex-row gap-4">
+                        <div class="flex-1 flex flex-col">
+                            <textarea 
+                                v-model="playgroundCode" 
+                                class="flex-1 bg-gray-800 text-white border-2 border-gray-700 rounded-xl p-4 font-mono text-lg focus:border-blue-500 focus:outline-none resize-none"
+                                placeholder="// Write any C++ code here..."
+                                spellcheck="false"
+                            ></textarea>
+                        </div>
+                        <div class="flex-1 flex flex-col">
+                            <div class="flex-1 bg-gray-900 rounded-xl p-4 font-mono text-white overflow-auto whitespace-pre-wrap border-2 border-gray-800">
+                                {{ playgroundOutput }}
+                                <span v-if="playgroundError" class="text-red-400">{{ playgroundError }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                         <button @click="runPlaygroundCode" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-xl border-b-4 border-blue-700 active:border-b-0 active:translate-y-1 transition-all">
+                            <i class="fas fa-play mr-2"></i> Run Code
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Game Maker View -->
+                <div v-if="view === 'gamemaker'" class="h-full flex flex-col p-4">
+                    <h2 class="text-3xl font-bold text-gray-700 mb-4">Game Maker Studio</h2>
+                    <p class="text-gray-500 mb-4">Create your own text-based games here! Use the template below to get started.</p>
+                    <div class="flex-1 flex flex-col md:flex-row gap-4">
+                        <div class="flex-1 flex flex-col">
+                            <textarea 
+                                v-model="playgroundCode" 
+                                class="flex-1 bg-gray-800 text-white border-2 border-gray-700 rounded-xl p-4 font-mono text-lg focus:border-blue-500 focus:outline-none resize-none"
+                                placeholder="// Write your game code here..."
+                                spellcheck="false"
+                            ></textarea>
+                        </div>
+                        <div class="flex-1 flex flex-col">
+                            <div class="flex-1 bg-gray-900 rounded-xl p-4 font-mono text-white overflow-auto whitespace-pre-wrap border-2 border-gray-800">
+                                {{ playgroundOutput }}
+                                <span v-if="playgroundError" class="text-red-400">{{ playgroundError }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end gap-4">
+                         <button @click="loadGameTemplate" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-8 rounded-xl border-b-4 border-purple-700 active:border-b-0 active:translate-y-1 transition-all">
+                            <i class="fas fa-magic mr-2"></i> Load Template
+                        </button>
+                         <button @click="runPlaygroundCode" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-xl border-b-4 border-blue-700 active:border-b-0 active:translate-y-1 transition-all">
+                            <i class="fas fa-play mr-2"></i> Run Game
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Guidebook View -->
+                <div v-if="view === 'guidebook'" class="p-8 max-w-4xl mx-auto pb-24">
+                    <h2 class="text-3xl font-bold mb-6" :class="currentTheme === 'dark' ? 'text-white' : 'text-gray-700'">Guidebook</h2>
+                    
+                    <div v-for="(section, index) in guidebookSections" :key="index" class="mb-8 animate-fade-in" :style="{animationDelay: index * 100 + 'ms'}">
+                        <h3 class="text-2xl font-bold text-blue-600 mb-4 border-b-2 border-blue-100 pb-2">{{ section.title }}</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div v-for="(topic, tIndex) in section.topics" :key="tIndex" 
+                                class="rounded-2xl p-6 shadow-sm border-2 transition-all hover:shadow-md"
+                                :class="currentTheme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'"
+                            >
+                                <h4 class="text-lg font-bold mb-2" :class="currentTheme === 'dark' ? 'text-blue-400' : 'text-gray-800'">{{ topic.title }}</h4>
+                                <p class="mb-4 text-sm" :class="currentTheme === 'dark' ? 'text-gray-300' : 'text-gray-600'">{{ topic.content }}</p>
+                                <div class="rounded-xl p-4 font-mono text-sm overflow-x-auto"
+                                    :class="currentTheme === 'dark' ? 'bg-gray-900 text-gray-300' : 'bg-gray-50 text-gray-700'"
+                                >
+                                    <pre>{{ topic.code }}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quests View -->
+                <div v-if="view === 'quests'" class="p-8 max-w-4xl mx-auto">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-3xl font-bold" :class="currentTheme === 'dark' ? 'text-white' : 'text-gray-700'">Daily Quests</h2>
+                        <!-- C++ Character in Quests -->
+                        <div class="w-24 h-24 animate-bounce-custom">
+                             <img src="icon.png" class="w-full h-full object-cover rounded-full drop-shadow-xl border-4 border-white" alt="Character">
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div v-for="quest in quests" :key="quest.id" 
+                            class="rounded-2xl p-4 border-2 flex items-center gap-4 animate-fade-in"
+                            :class="currentTheme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'"
+                        >
+                            <div class="text-4xl">{{ quest.icon }}</div>
+                            <div class="flex-1">
+                                <h3 class="font-bold" :class="currentTheme === 'dark' ? 'text-white' : 'text-gray-700'">{{ quest.title }}</h3>
+                                <div class="h-3 bg-gray-200 rounded-full mt-2 overflow-hidden">
+                                    <div class="h-full transition-all duration-1000" 
+                                        :class="`bg-${quest.color}-500`" 
+                                        :style="{width: (quest.progress / quest.total * 100) + '%'}"
+                                    ></div>
+                                </div>
+                            </div>
+                            <div class="font-bold text-gray-400">{{ quest.progress }}/{{ quest.total }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lesson View -->
+                <div v-if="view === 'lesson'" class="h-full flex flex-col bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100">
+                    <!-- Header -->
+                    <div class="h-16 border-b-2 border-white/50 bg-white/30 backdrop-blur-md flex items-center px-4 md:px-12 justify-between shadow-sm">
+                        <button @click="view = 'home'" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times text-2xl"></i>
+                        </button>
+                        <div class="flex-1 mx-8">
+                            <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-blue-500 transition-all duration-500" :style="{width: progress + '%'}"></div>
+                            </div>
+                        </div>
+                        <div class="text-red-500 font-bold text-xl flex items-center gap-2">
+                            <i class="fas fa-heart"></i> 5
+                        </div>
+                    </div>
+
+                    <!-- Task Area -->
+                    <div class="flex-1 flex flex-col items-center justify-center p-4 overflow-y-auto">
+                        <div class="w-full max-w-3xl">
+                            
+                            <!-- Theory Task -->
+                            <div v-if="currentTask && currentTask.type === 'theory'" class="space-y-8 animate-fade-in">
+                                <h2 class="text-3xl font-bold text-gray-700">New Concept</h2>
+                                <div class="flex gap-6 items-end">
+                                    <!-- Character & Computer Group -->
+                                    <div class="flex flex-col items-center gap-2">
+                                        <!-- C++ Character -->
+                                        <div class="w-20 h-20">
+                                            <img src="icon.png" class="w-full h-full object-cover rounded-full drop-shadow-xl transform hover:scale-110 transition-transform border-4 border-white" alt="Character">
+                                        </div>
+                                        
+                                        <!-- Retro Computer -->
+                                        <div class="flex flex-col items-center">
+                                            <div class="retro-computer">
+                                                <div class="retro-screen">
+                                                    <div class="retro-text">std::cout &lt;&lt; "Hi"</div>
+                                                </div>
+                                            </div>
+                                            <div class="retro-base"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Speech Bubble -->
+                                    <div class="medieval-card border-4 border-blue-800 rounded-2xl p-6 relative bubble-tail text-lg text-white shadow-xl font-bold text-shadow-sm flex-1 mb-8">
+                                        {{ currentTask.content }}
+                                    </div>
+                                </div>
+                                
+                                <!-- Multiple Examples -->
+                                <div v-if="currentTask.examples" class="space-y-4">
+                                    <div v-for="(ex, idx) in currentTask.examples" :key="idx" class="bg-gray-900 rounded-xl p-6 text-white font-mono text-lg shadow-inner">
+                                        <div class="text-blue-400 font-bold mb-2 text-sm uppercase">{{ ex.title }}</div>
+                                        <pre>{{ ex.code }}</pre>
+                                    </div>
+                                </div>
+                                <div v-else-if="currentTask.example" class="bg-gray-900 rounded-xl p-6 text-white font-mono text-lg shadow-inner">
+                                    <pre>{{ currentTask.example }}</pre>
+                                </div>
+                            </div>
+
+                            <!-- Code Task -->
+                            <div v-if="currentTask && currentTask.type === 'code'" class="space-y-6 animate-fade-in w-full">
+                                <h2 class="text-2xl font-bold text-gray-700">{{ currentTask.instruction }}</h2>
+                                
+                                <div class="flex flex-col md:flex-row gap-4 h-96">
+                                    <!-- Editor -->
+                                    <div class="flex-1 flex flex-col">
+                                        <label class="text-sm font-bold text-gray-500 mb-2 uppercase">Your Code</label>
+                                        <textarea 
+                                            v-model="userCode" 
+                                            class="flex-1 bg-gray-100 border-2 border-gray-300 rounded-xl p-4 font-mono text-lg focus:border-blue-500 focus:outline-none resize-none text-gray-800"
+                                            spellcheck="false"
+                                        ></textarea>
+                                    </div>
+                                    <!-- Output -->
+                                    <div class="flex-1 flex flex-col">
+                                        <label class="text-sm font-bold text-gray-500 mb-2 uppercase">Output</label>
+                                        <div class="flex-1 bg-gray-900 rounded-xl p-4 font-mono text-white overflow-auto whitespace-pre-wrap">
+                                            {{ executionOutput }}
+                                            <span v-if="executionError" class="text-red-400">{{ executionError }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex justify-end">
+                                    <button @click="runCode" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-xl border-b-4 border-blue-700 active:border-b-0 active:translate-y-1 transition-all">
+                                        <i class="fas fa-play mr-2"></i> Run Code
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="h-24 border-t-2 border-gray-200 flex items-center justify-between px-4 md:px-12" :class="footerClass">
+                        <div v-if="feedbackState === 'correct'" class="flex items-center gap-4 text-green-600 animate-bounce-in">
+                            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-xl">Nicely done!</div>
+                            </div>
+                        </div>
+                        <div v-else-if="feedbackState === 'incorrect'" class="flex items-center gap-4 text-red-600 animate-shake">
+                            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow">
+                                <i class="fas fa-times"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-xl">Correct solution:</div>
+                                <div class="text-sm">{{ currentTask.expectedOutput ? 'Output: ' + currentTask.expectedOutput : 'See hint' }}</div>
+                            </div>
+                        </div>
+                        <div v-else></div> <!-- Spacer -->
+
+                        <button 
+                            @click="handleContinue" 
+                            class="px-8 py-3 rounded-xl font-bold text-white text-lg uppercase tracking-wide border-b-4 active:border-b-0 active:translate-y-1 transition-all w-full md:w-auto"
+                            :class="continueButtonClass"
+                        >
+                            {{ continueButtonText }}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Completion Modal -->
+                <div v-if="showCompletion" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center transform scale-100 animate-pop-in">
+                        <div class="text-6xl mb-4">🎉</div>
+                        <h2 class="text-3xl font-bold text-yellow-500 mb-2">Level Complete!</h2>
+                        <p class="text-gray-500 mb-8">You've mastered this lesson. +100 XP</p>
+                        <button @click="finishLesson" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl border-b-4 border-green-700 active:border-b-0 active:translate-y-1 transition-all uppercase">
+                            Continue
+                        </button>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

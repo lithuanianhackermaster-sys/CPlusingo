@@ -1,0 +1,134 @@
+.font-nunito {
+    font-family: 'Nunito', sans-serif;
+}
+
+/* Bubble Tail */
+.bubble-tail::before {
+    content: '';
+    position: absolute;
+    left: -10px;
+    top: 20px;
+    width: 20px;
+    height: 20px;
+    background: inherit;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    opacity: 0.1;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-pop-in {
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes bounceIn {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+.animate-bounce-in {
+    animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.animate-shake {
+    animation: shake 0.3s ease-in-out;
+}
+
+/* Snake Loader */
+@keyframes snakeWiggle {
+    0%, 100% { transform: rotate(-10deg); }
+    50% { transform: rotate(10deg); }
+}
+
+.snake-loader {
+    animation: snakeWiggle 1s ease-in-out infinite;
+}
+
+/* Custom Snake Animations */
+@keyframes bounceCustom {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, -15px); }
+}
+
+.animate-bounce-custom {
+    animation: bounceCustom 2s infinite ease-in-out;
+}
+
+.snake-svg .snake-body {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: drawSnake 2s ease-out forwards;
+}
+
+@keyframes drawSnake {
+    to { stroke-dashoffset: 0; }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1; 
+}
+ 
+::-webkit-scrollbar-thumb {
+    background: #ccc; 
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #aaa; 
+}
+
+/* Rainbow Text Animation (Blue/C++ Theme) */
+@keyframes rainbow {
+    0% { color: #3b82f6; } /* Blue */
+    25% { color: #8b5cf6; } /* Purple */
+    50% { color: #06b6d4; } /* Cyan */
+    75% { color: #2563eb; } /* Dark Blue */
+    100% { color: #3b82f6; }
+}
+
+.animate-rainbow {
+    animation: rainbow 5s linear infinite;
+}
+
+/* Smooth Sway for Logo */
+@keyframes swaySmooth {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+
+.animate-sway {
+    animation: swaySmooth 4s ease-in-out infinite;
+    transform-origin: center bottom;
+}
+
+/* Theme Transitions */
+.theme-transition {
+    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+}
